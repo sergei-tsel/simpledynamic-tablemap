@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4574f2cbeffe180296088d16b6fad292",
+    "content-hash": "7200bf9289f1c1cbae8b97eeed2176c5",
     "packages": [
         {
             "name": "brick/math",
@@ -2428,7 +2428,7 @@
         },
         {
             "name": "sergei-tsel/simpledynamic",
-            "version": "dev-main",
+            "version": "v1.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sergei-tsel/simpledynamic.git",
@@ -2457,7 +2457,6 @@
                 "symplify/easy-coding-standard": "^13.0.4",
                 "vimeo/psalm": "^6.16.1"
             },
-            "default-branch": true,
             "type": "project",
             "autoload": {
                 "psr-4": {
@@ -2476,7 +2475,7 @@
             ],
             "support": {
                 "issues": "https://github.com/sergei-tsel/simpledynamic/issues",
-                "source": "https://github.com/sergei-tsel/simpledynamic/tree/main"
+                "source": "https://github.com/sergei-tsel/simpledynamic/tree/v1.0.0"
             },
             "time": "2026-06-12T20:36:30+00:00"
         },
@@ -6580,9 +6579,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "sergei-tsel/simpledynamic": 20
-    },
+    "stability-flags": {},
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {

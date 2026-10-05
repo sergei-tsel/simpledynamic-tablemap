@@ -5,18 +5,17 @@ declare(strict_types=1);
 namespace App\Storage\User;
 
 use Illuminate\Database\DatabaseManager;
-use Simpledynamic\Base\Model\Builder;
+use Simpledynamic\Base\Model\BuilderInterface;
 use stdClass;
 
 /**
  * Билдер сущности "Пользователь"
  */
-class UserBuilder extends Builder
+class UserBuilder implements BuilderInterface
 {
     public function __construct(
         private readonly DatabaseManager $manager,
-    ) {
-    }
+    ) {}
 
     /**
      * Найти пользователя
@@ -37,20 +36,21 @@ class UserBuilder extends Builder
             $param['email'] = $email;
         }
 
-        return $this->manager->query()
-            ->from('users')
-            ->where($param)
-            ->first();
+        return $this->manager->query()->from('users')->where($param)->first();
     }
 
     /**
      * Создать пользователя
+     *
+     * @param array{
+     *     name:     string,
+     *     email:    string,
+     *     password: string,
+     * } $user
      */
     public function create(array $user): int
     {
-        return $this->manager->query()
-            ->from('users')
-            ->insertGetId($user);
+        return $this->manager->query()->from('users')->insertGetId($user);
     }
 
     /**
@@ -62,7 +62,8 @@ class UserBuilder extends Builder
     {
         $param = $this->getSearchParam(user: $user);
 
-        $this->manager->query()
+        $this->manager
+            ->query()
             ->from('users')
             ->where($param)
             ->update([
@@ -79,10 +80,7 @@ class UserBuilder extends Builder
     {
         $param = $this->getSearchParam(user: $user);
 
-        $this->manager->query()
-            ->from('users')
-            ->where($param)
-            ->delete();
+        $this->manager->query()->from('users')->where($param)->delete();
     }
 
     /**
@@ -94,25 +92,24 @@ class UserBuilder extends Builder
     {
         $param = $this->getSearchParam(user: $user);
 
-        return $this->manager->query()
-            ->from('users')
-            ->where($param)
-            ->exists();
+        return $this->manager->query()->from('users')->where($param)->exists();
     }
 
     /**
      * Получить параметры поиска пользователя
+     *
      * @param array{id?: int, email?: string} $user
+     * @return array<string, int|string>
      */
     private function getSearchParam(array $user): array
     {
         $param = [];
 
-        if (isset($user['id'])) {
+        if (array_key_exists('id', $user)) {
             $param['id'] = $user['id'];
         }
 
-        if (isset($user['email'])) {
+        if (array_key_exists('email', $user)) {
             $param['email'] = $user['email'];
         }
 

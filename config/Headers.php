@@ -8,22 +8,15 @@ use Simpledynamic\Services\Configuration\Config;
 
 /**
  * Конфигурация заголовков
- *
- * @api
- * @psalm-suppress ClassCanBeFinal
  */
 class Headers extends Config
 {
     /**
      * @var array<string, array<array-key, mixed>|scalar|null>
-     * @psalm-suppress InvalidAttribute
      */
     #[\Override]
-    protected static array  $local    = [];
+    protected static array $local = [];
 
-    /**
-     * @psalm-suppress InvalidAttribute
-     */
     #[\Override]
     protected static string $filename = '';
 
@@ -32,20 +25,23 @@ class Headers extends Config
      */
     public static function set(): void
     {
-        self::setConfig(
-            function (array $config): void {
-                /** @var array|scalar $value */
-                foreach ($config as $key => $value) {
-                    if (is_string($value)) {
-                        header($value);
-                    } elseif (is_array($value)) {
-                        header(
-                            header: (string) ($value['header'] ?? $key),
-                            replace: (bool) ($value['replace'] ?? true)
-                        );
-                    }
+        self::setConfig(static function (array $config): void {
+            /** @var scalar|array{header?: scalar, replace?: scalar}|null $value */
+            foreach ($config as $key => $value) {
+                if (is_string($value)) {
+                    header($value);
+
+                    continue;
                 }
+
+                if (!is_array($value)) {
+                    continue;
+                }
+
+                $replace = $value['replace'] ?? true;
+
+                header(header: (string) ($value['header'] ?? $key), replace: !is_bool($replace) || $replace);
             }
-        );
+        });
     }
 }

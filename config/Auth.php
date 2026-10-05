@@ -9,30 +9,26 @@ use Simpledynamic\Services\Configuration\Config;
 
 /**
  * Конфигурация авторизации
- *
- * @api
- * @psalm-suppress ClassCanBeFinal
  */
 class Auth extends Config
 {
     /**
      * @var array<string, array<array-key, mixed>|scalar|null>
-     * @psalm-suppress InvalidAttribute
      */
     #[\Override]
     protected static array $local = [
-        'realms'   => [
+        'realms' => [
             'User',
             'Admin',
         ],
         'password' => [
-            'algo'       => PASSWORD_DEFAULT,
-            'options'    => [
+            'algo' => PASSWORD_DEFAULT,
+            'options' => [
                 'cost' => 12,
             ],
         ],
-        'hash'     => [
-            'type'       => [
+        'hash' => [
+            'type' => [
                 'base',
                 'file',
                 'nkdf',
@@ -40,17 +36,13 @@ class Auth extends Config
                 'hmacFile',
                 'pbkdf2',
             ],
-            'algo'       => 'sha256',
-            'length'     => 0,
-            'iterations' => 600000,
+            'algo' => 'sha256',
+            'length' => 0,
+            'iterations' => 600_000,
         ],
-        'secrets'  => [
-        ],
+        'secrets' => [],
     ];
 
-    /**
-     * @psalm-suppress InvalidAttribute
-     */
     #[\Override]
     protected static string $filename = '';
 
@@ -61,27 +53,44 @@ class Auth extends Config
         string $type,
         #[\SensitiveParameter]
         string $data,
+        #[\SensitiveParameter]
         string $secret = '',
-        string $info   = '',
+        string $info = '',
     ): string {
-        /** @var array{type: string[], algo: string, iterations: int, length: int} $auth */
+        /** @var array{type: string[], algo: string, iterations: positive-int, length: positive-int} $auth */
         $auth = self::getConfigPart('auth');
 
-        if (!in_array($type, $auth)) {
+        if (!in_array($type, $auth, true)) {
             return '';
         }
 
-        /** @var string[] $secrets */
+        /** @var array{algo: string, ...<string, string>} $secrets */
         $secrets = self::getConfigPart('secrets');
+        $secretValue = $secrets[$secret] ?? '';
+        $key = $secretValue === '' ? null : $secretValue;
 
         return (string) match ($type) {
-            'base'     => hash(algo: $auth['algo'], data: $data),
-            'file'     => hash_file(algo: $secrets['algo'], filename: $data),
-            'nkdf'     => hash_hkdf(algo: $auth['algo'], key: $secrets[$secret], length: $auth['length'], info: $info, salt: new Secure()->generate()),
-            'hmac'     => hash_hmac(algo: $auth['algo'], data: $data, key: $secrets[$secret]),
-            'hmacFile' => hash_hmac_file(algo: $auth['algo'], filename: $data, key: $secrets[$secret]),
-            'pbkdf2'   => hash_pbkdf2(algo: $auth['algo'], password: $data, salt: new Secure()->generate(), iterations: $auth['iterations'], length: $auth['length']),
-            default    => '',
+            'base' => hash(algo: $auth['algo'], data: $data),
+            'file' => hash_file(algo: $secrets['algo'], filename: $data),
+            'nkdf' => $key === null
+                ? ''
+                : hash_hkdf(
+                    algo: $auth['algo'],
+                    key: $key,
+                    length: $auth['length'],
+                    info: $info,
+                    salt: new Secure()->generate(),
+                ),
+            'hmac' => $key === null ? '' : hash_hmac(algo: $auth['algo'], data: $data, key: $key),
+            'hmacFile' => $key === null ? '' : hash_hmac_file(algo: $auth['algo'], filename: $data, key: $key),
+            'pbkdf2' => hash_pbkdf2(
+                algo: $auth['algo'],
+                password: $data,
+                salt: new Secure()->generate(),
+                iterations: $auth['iterations'],
+                length: $auth['length'],
+            ),
+            default => '',
         };
     }
 

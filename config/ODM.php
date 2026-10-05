@@ -11,29 +11,22 @@ use Simpledynamic\Services\Configuration\Config;
 
 /**
  * Конфигурация ODM
- *
- * @api
- * @psalm-suppress ClassCanBeFinal
  */
 class ODM extends Config
 {
     /**
      * @var array<string, array<array-key, mixed>|scalar|null>
-     * @psalm-suppress InvalidAttribute
      */
     #[\Override]
-    protected static array  $local    = [
-        'hydrator'    => [
+    protected static array $local = [
+        'hydrator' => [
             'directory' => './app/Models/ODM/Hydrators',
             'namespace' => 'Hydrators',
         ],
-        'default_db'  => 'simpledynamic_doctrine_odm',
+        'default_db' => 'simpledynamic_doctrine_odm',
         'driver_path' => './app/Models/ODM/Documents',
     ];
 
-    /**
-     * @psalm-suppress InvalidAttribute
-     */
     #[\Override]
     protected static string $filename = '';
 
@@ -44,8 +37,10 @@ class ODM extends Config
     {
         $mongoDB = self::getConfig();
         $hydrator = $mongoDB['hydrator'] ?? [];
-        $driverPath = is_string($mongoDB['driver_path']) ? $mongoDB['driver_path'] : './app/Models/ODM/Documents';
-        $defaultDb = is_string($mongoDB['default_db']) ? $mongoDB['default_db'] : 'simpledynamic_doctrine_odm';
+        $driverPath = is_string($mongoDB['driver_path'] ?? null)
+            ? $mongoDB['driver_path']
+            : './app/Models/ODM/Documents';
+        $defaultDb = is_string($mongoDB['default_db'] ?? null) ? $mongoDB['default_db'] : 'simpledynamic_doctrine_odm';
 
         $config = new Configuration();
         $config->setUseNativeLazyObject(true);

@@ -15,8 +15,7 @@ readonly class PageRepository implements RepositoryInterface
 {
     public function __construct(
         private PageBuilder $builder,
-    ) {
-    }
+    ) {}
 
     /**
      * Найти страницу по id
@@ -42,7 +41,7 @@ readonly class PageRepository implements RepositoryInterface
         $data = $this->builder->findMany(pageIds: $pageIds);
 
         if ($data->count() > 0) {
-            $data->transform(fn (stdClass $item): PageModel => new PageModel(attributes: $item));
+            $data->transform(static fn(stdClass $item): PageModel => new PageModel(attributes: $item));
         }
 
         return $data;
@@ -56,7 +55,7 @@ readonly class PageRepository implements RepositoryInterface
         $data = $this->builder->findMany(userId: $userId);
 
         if ($data->count() > 0) {
-            $data->transform(fn (stdClass $item): PageModel => new PageModel(attributes: $item));
+            $data->transform(static fn(stdClass $item): PageModel => new PageModel(attributes: $item));
         }
 
         return $data;
@@ -68,13 +67,13 @@ readonly class PageRepository implements RepositoryInterface
     public function create(PageModel $page): ?PageModel
     {
         $modelId = $this->builder->create(page: [
-            'user_id'        => $page->userId,
-            'page_id'        => $page->pageId,
-            'title'          => $page->title,
-            'description'    => $page->description,
-            'layout'         => $page->layout,
-            'early_dated_at' => $page->earlyDatedAt,
-            'late_dated_at'  => $page->lateDatedAt,
+            'user_id' => $page->userId,
+            'page_id' => $page->pageId,
+            'title' => $page->title,
+            'description' => $page->description,
+            'layout' => $page->layout,
+            'early_dated_at' => $page->earlyDatedAt?->toDateTimeString(),
+            'late_dated_at' => $page->lateDatedAt?->toDateTimeString(),
         ]);
 
         return $this->findById(pageId: $modelId);
@@ -90,13 +89,13 @@ readonly class PageRepository implements RepositoryInterface
         }
 
         $this->builder->update(page: [
-            'user_id'        => $page->userId,
-            'page_id'        => $page->pageId,
-            'title'          => $page->title,
-            'description'    => $page->description,
-            'layout'         => $page->layout,
-            'early_dated_at' => $page->earlyDatedAt,
-            'late_dated_at'  => $page->lateDatedAt,
+            'user_id' => $page->userId,
+            'page_id' => $page->pageId,
+            'title' => $page->title,
+            'description' => $page->description,
+            'layout' => $page->layout,
+            'early_dated_at' => $page->earlyDatedAt?->toDateTimeString(),
+            'late_dated_at' => $page->lateDatedAt?->toDateTimeString(),
         ]);
 
         return $this->findById(pageId: $page->id);

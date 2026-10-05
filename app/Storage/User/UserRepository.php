@@ -13,8 +13,7 @@ readonly class UserRepository implements RepositoryInterface
 {
     public function __construct(
         private UserBuilder $builder,
-    ) {
-    }
+    ) {}
 
     /**
      * Найти пользователя по id
@@ -49,10 +48,13 @@ readonly class UserRepository implements RepositoryInterface
      */
     public function create(UserModel $user): ?UserModel
     {
+        /** @var string $password */
+        $password = $user->password->getValue();
+
         $modelId = $this->builder->create(user: [
-            'name'     => $user->name,
-            'email'    => $user->email,
-            'password' => $user->password,
+            'name' => $user->name,
+            'email' => $user->email,
+            'password' => $password,
         ]);
 
         return $this->findById(userId: $modelId);
@@ -67,12 +69,9 @@ readonly class UserRepository implements RepositoryInterface
             return null;
         }
 
-        $this->builder->updateEmail(
-            user: [
-                'email' => $user->email,
-            ],
-            newEmail: $newEmail,
-        );
+        $this->builder->updateEmail(user: [
+            'email' => $user->email,
+        ], newEmail: $newEmail);
 
         return $this->findById(userId: $user->id);
     }

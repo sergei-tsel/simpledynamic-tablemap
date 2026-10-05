@@ -6,7 +6,7 @@ namespace App\Storage\User;
 
 use Illuminate\Support\Carbon;
 use SensitiveParameterValue;
-use Simpledynamic\Base\Model\Model;
+use Simpledynamic\Base\Model\ModelInterface;
 use stdClass;
 
 /**
@@ -19,7 +19,7 @@ use stdClass;
  * @property ?Carbon                         $createdAt
  * @property ?Carbon                         $updatedAt
  */
-class UserModel extends Model
+class UserModel implements ModelInterface
 {
     public protected(set) ?int $id;
 
@@ -59,10 +59,10 @@ class UserModel extends Model
             $attributes = (array) $attributes;
         }
 
-        $this->id        = $attributes['id'] ?? null;
-        $this->name      = $attributes['name'];
-        $this->email     = $attributes['email'];
-        $this->password  = new SensitiveParameterValue($attributes['password']);
+        $this->id = $attributes['id'] ?? null;
+        $this->name = $attributes['name'];
+        $this->email = $attributes['email'];
+        $this->password = new SensitiveParameterValue($attributes['password']);
         $this->createdAt = Carbon::parse($attributes['created_at'] ?? null);
         $this->updatedAt = Carbon::parse($attributes['updated_at'] ?? null);
     }

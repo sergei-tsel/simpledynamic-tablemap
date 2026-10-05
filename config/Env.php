@@ -8,22 +8,15 @@ use Simpledynamic\Services\Configuration\Config;
 
 /**
  * Конфигурация переменных среды
- *
- * @api
- * @psalm-suppress ClassCanBeFinal
  */
 class Env extends Config
 {
     /**
      * @var array<string, array<array-key, mixed>|scalar|null>
-     * @psalm-suppress InvalidAttribute
      */
     #[\Override]
-    protected static array  $local    = [];
+    protected static array $local = [];
 
-    /**
-     * @psalm-suppress InvalidAttribute
-     */
     #[\Override]
     protected static string $filename = '';
 
@@ -32,15 +25,15 @@ class Env extends Config
      */
     public static function set(): void
     {
-        self::setConfig(
-            function (array $config): void {
-                /** @var array|scalar $value */
-                foreach ($config as $key => $value) {
-                    if (is_string($value)) {
-                        putenv($key . '=' . $value);
-                    }
+        self::setConfig(static function (array $config): void {
+            /** @var array|scalar $value */
+            foreach ($config as $key => $value) {
+                if (!is_string($value)) {
+                    continue;
                 }
+
+                putenv($key . '=' . $value);
             }
-        );
+        });
     }
 }

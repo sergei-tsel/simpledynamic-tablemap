@@ -28,9 +28,6 @@ use Simpledynamic\Services\Configuration\Session as SessionFacade;
 
 /**
  * Сервис-провайдер приложения
- *
- * @api
- * @psalm-suppress ClassCanBeFinal
  */
 class AppServiceProvider extends ServiceProvider
 {
@@ -50,15 +47,13 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(RoutesFacade::class, RoutesConfig::class);
         $this->app->singleton(SessionFacade::class, SessionConfig::class);
 
-        $this->app->singleton(DatabaseManager::class, fn (): DatabaseManager => ORMConfig::createEloquent()->getDatabaseManager());
-        $this->app->singleton(DocumentManager::class, fn (): DocumentManager => ODMConfig::createDoctrineMongoDB());
+        $this->app->singleton(DatabaseManager::class, static fn(): DatabaseManager => ORMConfig::createEloquent()->getDatabaseManager());
+        $this->app->singleton(DocumentManager::class, ODMConfig::createDoctrineMongoDB(...));
     }
 
     /**
      * Выполнить действия после регистрации биндингов
      */
     #[\Override]
-    public function boot(): void
-    {
-    }
+    public function boot(): void {}
 }

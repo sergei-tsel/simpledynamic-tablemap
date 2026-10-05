@@ -9,32 +9,26 @@ use Simpledynamic\Services\Configuration\Config;
 
 /**
  * Конфигурация ORM
- *
- * @api
- * @psalm-suppress ClassCanBeFinal
  */
 class ORM extends Config
 {
     /**
      * @var array<string, array<array-key, mixed>|scalar|null>
-     * @psalm-suppress InvalidAttribute
      */
     #[\Override]
-    protected static array  $local               = [
-        'driver'    => 'pgsql',
-        'host'      => 'localhost',
-        'database'  => 'tablemap',
-        'username'  => 'postgres',
-        'password'  => 'postgres',
-        'charset'   => 'utf8',
+    protected static array $local = [
+        'driver' => 'pgsql',
+        'host' => 'localhost',
+        'database' => 'tablemap',
+        'username' => 'postgres',
+        'password' => '',
+        'charset' => 'utf8',
         'collation' => 'utf8_unicode_ci',
-        'prefix'    => '',
+        'prefix' => '',
     ];
-    /**
-     * @psalm-suppress InvalidAttribute
-     */
+
     #[\Override]
-    protected static string $filename            = '';
+    protected static string $filename = '';
 
     /**
      * @var string[]
@@ -45,9 +39,12 @@ class ORM extends Config
         __DIR__ . '/../app/Storage/Page',
     ];
 
+    /**
+     * @return list<string> Список каталогов миграций
+     */
     public static function getMigrationDirectories(): array
     {
-        return self::$migrationDirectories;
+        return array_values(self::$migrationDirectories);
     }
 
     /**
@@ -56,6 +53,12 @@ class ORM extends Config
     public static function createEloquent(): Manager
     {
         $eloquent = self::getConfig();
+
+        $password = getenv('DB_PASSWORD');
+
+        if (is_string($password) && $password !== '') {
+            $eloquent['password'] = $password;
+        }
 
         $manager = new Manager();
 

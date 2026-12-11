@@ -5,16 +5,16 @@
     "keywords": ["simple", "dynamic"],
     "license": "MIT",
     "require-dev": {
-        "carthage-software/mago": "^1.51"
+        "carthage-software/mago": "^1.65"
     },
     "require": {
-        "php": "^8.5",
+        "php": "^8.5.13",
         "ext-simplexml": "*",
         "ext-yaml": "*",
         "ext-mbstring": "*",
         "ext-fileinfo": "*",
         "ext-uri": "*",
-        "sergei-tsel/simpledynamic": "^2.0"
+        "sergei-tsel/simpledynamic": "^2.1"
     },
     "autoload": {
         "psr-4": {
